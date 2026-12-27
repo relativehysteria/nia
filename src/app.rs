@@ -29,6 +29,9 @@ pub struct FeedState {
     /// A map of feeds that are currently queued to be downloaded.
     downloading: HashMap<FeedId, DownloadState>,
 
+    /// A set of feeds whose last download failed.
+    failed: HashSet<FeedId>,
+
     /// A list of downloaded feeds.
     ///
     /// Once a feed is downloaded, it is impossible to download again for the
@@ -42,8 +45,9 @@ impl FeedState {
         Self {
             feed_config,
             downloading: HashMap::new(),
-            spinner: Spinner::new(),
-            downloaded: HashSet::new(),
+            spinner:     Spinner::new(),
+            downloaded:  HashSet::new(),
+            failed:      HashSet::new(),
         }
     }
 
@@ -52,6 +56,11 @@ impl FeedState {
         self.downloading.get(&feed_id)
             .map(|state| matches!(state, DownloadState::Downloading))
             .unwrap_or(false)
+    }
+
+    /// Check whether the last download of `feed_id` failed.
+    pub fn download_failed(&self, feed_id: &FeedId) -> bool {
+        self.failed.contains(feed_id)
     }
 
     /// Get a reference to a feed.
@@ -368,6 +377,7 @@ impl App {
                 },
                 DownloadResponse::Failed(feed) => {
                     self.feed_state.downloading.remove(&feed);
+                    self.feed_state.failed.insert(feed);
                 },
                 DownloadResponse::Finished { feed, mut posts } => {
                     // Retain only new posts.
@@ -391,6 +401,7 @@ impl App {
                     self.feed_state.downloading.remove(&feed);
 
                     // Mark the feed as downloaded.
+                    self.feed_state.failed.remove(&feed);
                     self.feed_state.downloaded.insert(feed);
                 },
             }

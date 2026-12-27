@@ -16,7 +16,7 @@ use crate::database::DatabaseChannel;
 /// The style of unread feed and post entries.
 pub const UNREAD_STYLE: Style = Style::new()
     .add_modifier(Modifier::BOLD)
-    .fg(Color::Red);
+    .fg(Color::Yellow);
 
 /// Trait which must be implemented for all entries in a navigable list that are
 /// selectable.

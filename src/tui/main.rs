@@ -72,17 +72,23 @@ impl Page for MainPage {
             }
 
             MainRow::Feed(feed_id) => {
-                // If the feed is being downloaded, prepend it with a spinner.
-                let spinner = if state.is_downloading(&feed_id) {
-                    state.spinner.frame()
+                // Prepend the feed with its status symbol.
+                let status = if state.is_downloading(&feed_id) {
+                    Span::raw(state.spinner.frame().to_string())
+                        .fg(Color::Cyan)
+                } else if state.download_failed(&feed_id) {
+                    Span::raw("!")
+                        .fg(Color::Red)
                 } else {
-                    ' '
+                    Span::raw(" ")
                 };
 
                 // Build the feed line.
                 let feed = state.get_feed(&feed_id).unwrap();
                 let line = Line::from(vec![
-                    Span::raw(format!("   {}  ", spinner)),
+                    Span::raw("   "),
+                    status,
+                    Span::raw(" "),
                     Span::raw(feed.title.as_ref()),
                 ]);
 
